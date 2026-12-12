@@ -17,6 +17,79 @@ if ('IntersectionObserver' in window) {
   revealItems.forEach((item) => item.classList.add('on'));
 }
 
+const carousel = document.querySelector('[data-carousel]');
+
+if (carousel) {
+  const track = carousel.querySelector('[data-carousel-track]');
+  const slides = Array.from(carousel.querySelectorAll('.carousel-slide'));
+  const dotsContainer = carousel.querySelector('[data-carousel-dots]');
+  const previousButton = carousel.querySelector('[data-carousel-prev]');
+  const nextButton = carousel.querySelector('[data-carousel-next]');
+  let currentSlide = 0;
+  let touchStartX = 0;
+  let touchEndX = 0;
+
+  const showSlide = (index) => {
+    const previousTransform = track.style.transform || 'translateX(0px)';
+    currentSlide = (index + slides.length) % slides.length;
+    const slideWidth = slides[0].getBoundingClientRect().width;
+    const nextTransform = `translateX(-${currentSlide * slideWidth}px)`;
+
+    track.getAnimations().forEach((animation) => animation.cancel());
+    track.style.transform = nextTransform;
+    if (typeof track.animate === 'function' && previousTransform !== nextTransform) {
+      track.animate(
+        [{ transform: previousTransform }, { transform: nextTransform }],
+        { duration: 500, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
+      );
+    }
+
+    dotsContainer.querySelectorAll('.carousel-dot').forEach((dot, dotIndex) => {
+      const isActive = dotIndex === currentSlide;
+      dot.classList.toggle('active', isActive);
+      dot.setAttribute('aria-current', isActive ? 'true' : 'false');
+    });
+  };
+
+  slides.forEach((slide, index) => {
+    const dot = document.createElement('button');
+    dot.className = `carousel-dot${index === 0 ? ' active' : ''}`;
+    dot.type = 'button';
+    dot.setAttribute('aria-label', `Tampilkan gambar ${index + 1}`);
+    dot.setAttribute('aria-current', index === 0 ? 'true' : 'false');
+    dot.addEventListener('click', () => showSlide(index));
+    dotsContainer.appendChild(dot);
+  });
+
+  previousButton.addEventListener('click', () => showSlide(currentSlide - 1));
+  nextButton.addEventListener('click', () => showSlide(currentSlide + 1));
+
+  carousel.addEventListener('touchstart', (event) => {
+    touchStartX = event.changedTouches[0].screenX;
+  }, { passive: true });
+
+  carousel.addEventListener('touchend', (event) => {
+    touchEndX = event.changedTouches[0].screenX;
+    const distance = touchStartX - touchEndX;
+    if (Math.abs(distance) > 45) {
+      showSlide(currentSlide + (distance > 0 ? 1 : -1));
+    }
+  }, { passive: true });
+
+  window.addEventListener('resize', () => showSlide(currentSlide));
+}
+
+const campusLinks = document.querySelectorAll('[data-campus-link]');
+
+campusLinks.forEach((link) => {
+  const externalUrl = link.dataset.externalUrl.trim();
+  if (externalUrl) {
+    link.href = externalUrl;
+    link.target = '_blank';
+    link.rel = 'noopener';
+  }
+});
+
 const filterButtons = document.querySelectorAll('.filter-btn');
 const portfolioItems = document.querySelectorAll('.portfolio-item');
 
