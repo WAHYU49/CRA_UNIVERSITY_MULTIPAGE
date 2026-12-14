@@ -79,10 +79,15 @@ if (carousel) {
   window.addEventListener('resize', () => showSlide(currentSlide));
 }
 
+const campusExternalUrls = {
+  bos: '',
+  manager: ''
+};
+
 const campusLinks = document.querySelectorAll('[data-campus-link]');
 
 campusLinks.forEach((link) => {
-  const externalUrl = link.dataset.externalUrl.trim();
+  const externalUrl = (campusExternalUrls[link.dataset.campusLink] || link.dataset.externalUrl || '').trim();
   if (externalUrl) {
     link.href = externalUrl;
     link.target = '_blank';
